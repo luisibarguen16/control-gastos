@@ -1,5 +1,6 @@
 import json
 import os
+import requests
 from dataclasses import dataclass, asdict
 from datetime import date
 
@@ -158,16 +159,29 @@ class Control_Gasto:
             else:
                 print("Respuesta invalida")
 
+def obtener_tasa() -> float:
+    """recibe informacion de una api y regresa la tasa equivalente de un 1 dolar en pesos"""
+    respuesta = requests.get("https://open.er-api.com/v6/latest/USD")
+
+    if respuesta.status_code == 200:
+        datos = respuesta.json()
+        tasa = datos["rates"]["COP"]
+        return tasa
+                
+    else:
+        raise ConnectionError(f"La api respondio con el codigo {respuesta.status_code}")
+
 def dolares_a_pesos() -> float:
     """Devuelve la cantidad de pesos."""
     print("Vamos a cambiar de dolares a pesos colombianos")
-    
+
+    num2 = obtener_tasa()
+
     while True:
         try:
             num1 = float(input("Escribe el monto de dolares: "))
-            num2 = float(input("Escribe la tasa en la que se encuentra el peso el dia de hoy: "))
 
-            if num1 <= 0 or num2 <= 0:
+            if num1 <= 0:
                 print("Debes escribir numeros mayores que (0).")
                 continue
 
@@ -179,18 +193,17 @@ def dolares_a_pesos() -> float:
             print("Solo puedes escribir numeros.")
 
 
-
-
 def pesos_a_dolares() -> float:
     """Devuelve la cantidad de dolares."""
     print("Vamos a cambiar de pesos a dolares")
 
+    num2 = obtener_tasa()
+
     while True:
         try:
             num1 = float(input("Escribe el monto de pesos colombianos: "))
-            num2 = float(input("Escribe la tasa en la que se encuentra el dolar el dia de hoy: "))
         
-            if num1 <= 0 or num2 <= 0:    
+            if num1 <= 0:    
                 print("Escribe numeros mayores que (0)")
                 continue
         
@@ -278,10 +291,18 @@ if __name__ == "__main__":
                     continue
 
                 if opcion_moneda == 1:
-                    print(dolares_a_pesos())
+                    try:
+                        print(dolares_a_pesos())
+
+                    except ConnectionError:
+                        print("No se puede ver, intenta mas tarde")
 
                 elif opcion_moneda == 2:
-                    print(pesos_a_dolares())
+                    try:
+                        print(pesos_a_dolares())
+
+                    except ConnectionError:
+                        print("No se puede ver, intenta mas tarde")
     
                 elif opcion_moneda == 3:
                     print("Gracias por tu respuesta.")
