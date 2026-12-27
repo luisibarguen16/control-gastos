@@ -161,7 +161,13 @@ class Control_Gasto:
 
 def obtener_tasa() -> float:
     """recibe informacion de una api y regresa la tasa equivalente de un 1 dolar en pesos"""
-    respuesta = requests.get("https://open.er-api.com/v6/latest/USD")
+    try:
+        respuesta = requests.get("https://open.er-api.com/v6/latest/USD", timeout=5)
+    except requests.exceptions.Timeout:
+        raise TimeoutError("La API tardó demasiado en responder")
+
+    except requests.exceptions.ConnectionError:
+        raise ConnectionError("No hay conexión con la API")
 
     if respuesta.status_code == 200:
         datos = respuesta.json()
@@ -294,12 +300,18 @@ if __name__ == "__main__":
                     try:
                         print(dolares_a_pesos())
 
+                    except TimeoutError:
+                        print("Esta tardando demasiado,prueba mas tarde")
+
                     except ConnectionError:
                         print("No se puede ver, intenta mas tarde")
 
                 elif opcion_moneda == 2:
                     try:
                         print(pesos_a_dolares())
+
+                    except TimeoutError:
+                        print("Esta tardando demasiado,prueba mas tarde")
 
                     except ConnectionError:
                         print("No se puede ver, intenta mas tarde")
