@@ -5,7 +5,6 @@ from dataclasses import dataclass, asdict
 from datetime import date
 
 
-
 @dataclass
 class Gasto:
     nombre: str
@@ -177,49 +176,41 @@ def obtener_tasa() -> float:
     else:
         raise ConnectionError(f"La api respondio con el codigo {respuesta.status_code}")
 
-def dolares_a_pesos() -> float:
-    """Devuelve la cantidad de pesos."""
-    print("Vamos a cambiar de dolares a pesos colombianos")
+def convertir(direccion: int, mensaje: str, pregunta: str) -> float:
+    """Convierte un monto con la tasa de la API.
+    direccion 1: multiplica (dólares a pesos). direccion 2: divide (pesos a dólares)."""
 
-    num2 = obtener_tasa()
+    if direccion != 1 and direccion != 2:
+        raise ValueError(f"La dirección debe ser 1 o 2, recibí {direccion}")
+
+    print(mensaje)
+
+    tasa = obtener_tasa()
 
     while True:
         try:
-            num1 = float(input("Escribe el monto de dolares: "))
+            monto = float(input(pregunta))
 
-            if num1 <= 0:
+            if monto <= 0:
                 print("Debes escribir numeros mayores que (0).")
                 continue
 
+            if direccion == 1:
+                return monto * tasa
+
             else:
-                resultado = num1 * num2
-                return resultado
+                return monto / tasa
                 
         except ValueError:
             print("Solo puedes escribir numeros.")
 
+def dolares_a_pesos() -> float:
+    """Devuelve la cantidad de pesos"""
+    return convertir(1,"Vamos a cambiar de dolares a pesos","Escribe el monto de dolares: ")
 
 def pesos_a_dolares() -> float:
     """Devuelve la cantidad de dolares."""
-    print("Vamos a cambiar de pesos a dolares")
-
-    num2 = obtener_tasa()
-
-    while True:
-        try:
-            num1 = float(input("Escribe el monto de pesos colombianos: "))
-        
-            if num1 <= 0:    
-                print("Escribe numeros mayores que (0)")
-                continue
-        
-            else:
-                resultado = num1 / num2
-                return resultado
-            
-                        
-        except ValueError:
-            print("Solo puedes escribir numeros.")
+    return convertir(2,"Vamos a cambiar de pesos a dolares","Escribe el monto de pesos: ")
 
 def pedir_nombre() -> str:
     """Devuelve el nombre del usuario."""
